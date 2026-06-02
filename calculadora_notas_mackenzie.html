@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculo de Nota - Mackenzie</title>
+    <style>
+        :root {
+            --mackenzie-red-start: #e3000f;
+            --mackenzie-red-end: #8a0000;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dddddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* Header com o vermelho gradiente do Mack */
+        header {
+            background: linear-gradient(135deg, var(--mackenzie-red-start) 0%, var(--mackenzie-red-end) 100%);
+            color: white;
+            padding: 50px 20px 110px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.8em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Container centralizado puxando pra cima */
+        .container {
+            max-width: 950px;
+            margin: -70px auto 50px auto;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            padding: 40px;
+        }
+
+        .section-title {
+            color: var(--mackenzie-red-end);
+            border-bottom: 3px solid var(--mackenzie-red-start);
+            padding-bottom: 8px;
+            margin-top: 30px;
+            font-size: 1.5em;
+        }
+
+        .grade-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 20px;
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            flex-wrap: wrap; /* Mantido para a mensagem de previsão descer, mas os inputs ficam na mesma linha */
+            transition: all 0.3s;
+        }
+
+        .grade-row:hover {
+            border-color: #bbb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* Empacotador que força tudo na mesma linha */
+        .grade-inputs-wrapper {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 15px;
+            width: 100%;
+            overflow-x: auto; /* Adiciona rolagem horizontal no mobile se ficar apertado */
+            padding-bottom: 5px; /* Espaço para a barra de rolagem */
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 100px; /* Reduzido para caber melhor na tela */
+        }
+
+        .input-group label {
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            min-width: 80px;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--mackenzie-red-start);
+            box-shadow: 0 0 5px rgba(227, 0, 15, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--mackenzie-red-start), var(--mackenzie-red-end));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            transition: opacity 0.3s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            padding: 10px 15px;
+            flex: none;
+        }
+
+        .sub-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff3cd;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #ffeeba;
+            white-space: nowrap;
+        }
+
+        /* Aviso de previsão exibido abaixo da linha */
+        .prediction-msg {
+            width: 100%;
+            margin-top: 10px;
+            font-size: 0.95em;
+            color: var(--mackenzie-red-start);
+            font-weight: bold;
+            display: none;
+            background-color: #fdf2f2;
+            padding: 10px;
+            border-left: 4px solid var(--mackenzie-red-start);
+            border-radius: 4px;
+        }
+
+        /* Painel da nota final isolado para destaque */
+        .results-panel {
+            margin-top: 60px;
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            border: 3px dashed var(--mackenzie-red-start);
+            box-shadow: 0 8px 30px rgba(227, 0, 15, 0.12);
+        }
+
+        .results-panel h2 {
+            margin: 0 0 15px 0;
+            color: #222;
+            font-size: 2em;
+        }
+
+        .status-aprovado { color: #28a745; font-weight: bold; font-size: 1.4em; display: block; margin-top: 10px; }
+        .status-exame { color: #dc3545; font-weight: bold; font-size: 1.4em; display: block; margin-top: 10px; }
+
+        .pf-alert {
+            margin-top: 25px;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            display: none;
+            text-align: left;
+        }
+        
+        .pf-alert h3 {
+            margin-top: 0;
+            color: var(--mackenzie-red-end);
+        }
+
+        .pf-input-box {
+            margin-top: 20px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        /* Ajustes específicos para celular (Mobile) */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .grade-row {
+                padding: 10px;
+            }
+            .grade-inputs-wrapper {
+                gap: 10px; /* Reduz espaço entre os campos */
+            }
+            .results-panel {
+                padding: 20px;
+            }
+            .results-panel h2 {
+                font-size: 1.3em; /* Diminui muito o tamanho do texto da media */
+            }
+            .status-aprovado, .status-exame {
+                font-size: 1.1em;
+            }
+            .pf-alert {
+                padding: 15px;
+            }
+            .pf-alert h3 {
+                font-size: 1.1em;
+            }
+            .input-group label {
+                font-size: 0.7em;
+            }
+            input[type="text"], input[type="number"] {
+                padding: 8px 5px;
+                font-size: 0.9em;
+            }
+            .sub-container {
+                padding: 8px 10px;
+                font-size: 0.85em;
+            }
+            .btn {
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cálculo de Nota</h1>
+        <p style="font-size: 1.1em; font-weight: 500; margin: 10px 0 5px 0; opacity: 0.9;">
+            Lembrando que não me responsabilizo por sua nota ou pequenas diferenças no sistema.
+        </p>
+    </header>
+
+    <div class="container">
+        
+        <h2 class="section-title">N1 (Primeiro Bimestre)</h2>
+        <div id="n1-container"></div>
+        <button class="btn" onclick="addGradeRow('n1')">+ Adicionar Nova Nota em N1</button>
+
+        <h2 class="section-title">N2 (Segundo Bimestre)</h2>
+        <div id="n2-container"></div>
+        <button class="btn" onclick="addGradeRow('n2')">+ Adicionar Nova Nota em N2</button>
+
+        <h2 class="section-title">NP (Integrada / Avalia)</h2>
+        <div class="grade-row">
+            <div class="grade-inputs-wrapper">
+                <div class="input-group" style="flex: none; width: 150px;">
+                    <label>Nota NP</label>
+                    <input type="number" id="np-grade" step="0.01" min="0" placeholder="Ex: 3.33" oninput="calculate()">
+                </div>
+                <div style="color: #666; font-size: 0.9em; white-space: normal;">
+                    A nota digitada será dividida por 20 e somada diretamente na sua Média Intermediária.
+                </div>
+            </div>
+        </div>
+
+        <div class="results-panel">
+            <h3 style="color: var(--mackenzie-red-start); margin-top: 0; text-transform: uppercase; letter-spacing: 1px;">Resultado Final</h3>
+            <h2>Média Intermediária: <span id="mi-result">0.00</span></h2>
+            <div id="status-result">Preencha as notas para ver seu status</div>
+            
+            <div id="pf-alert" class="pf-alert">
+                <h3>Você precisa fazer a Prova Final (PF)</h3>
+                Sua Média Intermediária atual está abaixo de 6.0.<br>
+                <strong>Para não pegar DP, você precisará tirar, no mínimo, <span id="pf-needed" style="font-size: 1.2em; text-decoration: underline;">0.00</span> na Prova Final.</strong>
+
+                <div class="pf-input-box">
+                    <div class="input-group">
+                        <label>Simulador de Nota da Prova Final</label>
+                        <input type="number" id="pf-grade-input" step="0.01" min="0" max="10" placeholder="Digite a nota da PF..." oninput="calculate()">
+                    </div>
+                    <div id="pf-final-result" style="margin-top: 15px; font-size: 1.1em;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Inicializa a página com P1 e P2, avaliações obrigatórias no Mackenzie
+        document.addEventListener("DOMContentLoaded", () => {
+            addGradeRow('n1', 'P1', true);
+            addGradeRow('n2', 'P2', true);
+            calculate();
+        });
+
+        // Cria a estrutura HTML para cada nova linha de nota
+        function addGradeRow(period, defaultName = '', isFixed = false) {
+            const container = document.getElementById(`${period}-container`);
+            const rowId = `row-${Math.random().toString(36).substring(2, 9)}`;
+            
+            const row = document.createElement('div');
+            row.className = `grade-row ${period}-item`;
+            row.id = rowId;
+
+            // Envolve os inputs em um empacotador flex-nowrap para forçar a ficar na mesma linha
+            row.innerHTML = `
+                <div class="grade-inputs-wrapper">
+                    <div class="input-group">
+                        <label>Avaliação</label>
+                        <input type="text" class="name" value="${defaultName}" placeholder="Ex: Trabalho" ${isFixed ? 'readonly' : ''}>
+                    </div>
+                    <div class="input-group">
+                        <label>Nota Obtida</label>
+                        <input type="number" class="grade" step="0.01" min="0" max="10" placeholder="Deixe em branco p/ prever" oninput="calculate()">
+                    </div>
+                    <div class="input-group">
+                        <label>Peso</label>
+                        <input type="number" class="weight" step="0.1" min="0" placeholder="Ex: 3 ou 30" oninput="calculate()">
+                    </div>
+                    <div class="sub-container">
+                        <input type="checkbox" class="is-sub" id="sub-${rowId}" onchange="calculate()">
+                        <label for="sub-${rowId}">É Substitutiva?</label>
+                    </div>
+                    ${!isFixed ? `<button class="btn btn-remove" onclick="document.getElementById('${rowId}').remove(); calculate()">X Remover</button>` : ''}
+                </div>
+                <div class="prediction-msg" id="pred-${rowId}"></div>
+            `;
+            
+            container.appendChild(row);
+        }
+
+        // Função principal responsável pelo cálculo das médias e previsões
+        function calculate() {
+            // Processa a nota da NP dividindo por 20 para somar na média
+            const npInput = parseFloat(document.getElementById('np-grade').value) || 0;
+            const npBonus = npInput / 20;
+
+            // Processa os dados de N1 e N2
+            const n1Data = processPeriod('n1');
+            const n2Data = processPeriod('n2');
+
+            // Calcula a Média Intermediária (MI) com N1, N2 e o bônus da NP
+            const mi = ((n1Data.total + n2Data.total) / 2) + npBonus;
+            
+            // Atualiza o resultado da MI na tela
+            document.getElementById('mi-result').innerText = mi.toFixed(2);
+            
+            const statusResult = document.getElementById('status-result');
+            const pfAlert = document.getElementById('pf-alert');
+            const pfFinalResult = document.getElementById('pf-final-result');
+
+            // Verifica as condições de aprovação ou necessidade de Prova Final
+            if (mi >= 6.0) {
+                statusResult.innerHTML = '<span class="status-aprovado">Aprovado Direto</span>';
+                pfAlert.style.display = 'none';
+            } else {
+                statusResult.innerHTML = '<span class="status-exame">Prova Final (PF) Necessária</span>';
+                pfAlert.style.display = 'block';
+                
+                // Regra da final: (N1 + N2 + PF) / 3 >= 6 -> logo PF >= 18 - (N1 + N2)
+                const pfNeeded = 18 - (n1Data.total + n2Data.total);
+                document.getElementById('pf-needed').innerText = Math.max(0, pfNeeded).toFixed(2);
+
+                // Calcula o status final caso o usuário simule a nota da PF
+                const pfInputVal = document.getElementById('pf-grade-input').value;
+                if (pfInputVal !== "") {
+                    const pfGrade = parseFloat(pfInputVal) || 0;
+                    const mediaFinal = (n1Data.total + n2Data.total + pfGrade) / 3;
+                    
+                    if (mediaFinal >= 6.0) {
+                        pfFinalResult.innerHTML = `<span style="color: #28a745; font-weight: bold;">Aprovado na Final (Média Final: ${mediaFinal.toFixed(2)})</span>`;
+                    } else {
+                        pfFinalResult.innerHTML = `<span style="color: #dc3545; font-weight: bold;">Reprovado. DP (Média Final: ${mediaFinal.toFixed(2)})</span>`;
+                    }
+                } else {
+                    pfFinalResult.innerHTML = "";
+                }
+            }
+
+            // Executa o cálculo de previsão para notas em branco ou substitutivas
+            calculatePredictions('n1', n1Data, n2Data.total, npBonus);
+            calculatePredictions('n2', n2Data, n1Data.total, npBonus);
+        }
+
+        // Lê as entradas de um bimestre e calcula a escala e o total de pesos
+        function processPeriod(period) {
+            const rows = document.querySelectorAll(`.${period}-item`);
+            let totalWeight = 0;
+            
+            // Soma os pesos para identificar se a avaliação é base 10 ou base 100
+            rows.forEach(row => {
+                totalWeight += parseFloat(row.querySelector('.weight').value) || 0;
+            });
+            const scale = totalWeight > 10 ? 100 : 10;
+
+            let periodTotal = 0;
+            
+            rows.forEach(row => {
+                const w = parseFloat(row.querySelector('.weight').value) || 0;
+                const gradeInput = row.querySelector('.grade').value;
+                const isSub = row.querySelector('.is-sub').checked;
+
+                // Soma a nota apenas se o campo estiver preenchido e não for substitutiva
+                if (!isSub && gradeInput !== "" && w > 0) {
+                    periodTotal += (parseFloat(gradeInput) * w) / scale;
+                }
+            });
+
+            return { total: periodTotal, scale: scale, rows: rows };
+        }
+
+        // Calcula a nota necessária para avaliações em branco ou substitutivas
+        function calculatePredictions(period, periodData, otherPeriodTotal, npBonus) {
+            periodData.rows.forEach(row => {
+                const isSub = row.querySelector('.is-sub').checked;
+                const gradeInput = row.querySelector('.grade').value;
+                const weight = parseFloat(row.querySelector('.weight').value) || 0;
+                const predMsg = row.querySelector('.prediction-msg');
+
+                // Executa a previsão se o campo de nota estiver vazio ou marcado como substitutiva
+                if (isSub || gradeInput === "") {
+                    predMsg.style.display = 'block';
+                    
+                    if (weight === 0) {
+                        predMsg.innerHTML = "Adicione o peso primeiro para o cálculo da previsão funcionar.";
+                        predMsg.style.color = "#856404";
+                        predMsg.style.borderColor = "#ffeeba";
+                        predMsg.style.backgroundColor = "#fff3cd";
+                    } else {
+                        // Isola a nota necessária na fórmula da MI (MI = 6.0)
+                        const requiredPeriodTotal = (6.0 - npBonus) * 2 - otherPeriodTotal;
+                        const missingPoints = requiredPeriodTotal - periodData.total;
+                        
+                        let neededGrade = (missingPoints * periodData.scale) / weight;
+
+                        // Define as mensagens visuais com base na nota necessária calculada
+                        if (neededGrade <= 0) {
+                            predMsg.innerHTML = "Você já atingiu a Média Intermediária. Uma nota zero nesta avaliação não afetará sua aprovação direta.";
+                            predMsg.style.color = "#155724";
+                            predMsg.style.backgroundColor = "#d4edda";
+                            predMsg.style.borderColor = "#c3e6cb";
+                        } else if (neededGrade > 10) {
+                            predMsg.innerHTML = `A nota necessária seria ${neededGrade.toFixed(2)}, o que excede o limite. Será necessário realizar a Prova Final.`;
+                            predMsg.style.color = "#721c24";
+                            predMsg.style.backgroundColor = "#f8d7da";
+                            predMsg.style.borderColor = "#f5c6cb";
+                        } else {
+                            predMsg.innerHTML = `Para passar na Média Intermediária sem precisar de Final, você precisa tirar: <strong>${neededGrade.toFixed(2)}</strong> nesta avaliação.`;
+                            predMsg.style.color = "var(--mackenzie-red-start)";
+                            predMsg.style.backgroundColor = "#fdf2f2";
+                            predMsg.style.borderColor = "var(--mackenzie-red-start)";
+                        }
+                    }
+                } else {
+                    predMsg.style.display = 'none'; // Oculta a mensagem de previsão se a nota for preenchida e não for substitutiva
+                }
+            });
+        }
+    </script>
+</body>
+</html>
